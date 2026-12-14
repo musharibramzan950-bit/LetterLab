@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block intro %}
+<h1>Model Insights</h1>
+<p>Evaluation on the uppercase letters in the official EMNIST ByClass test split.</p>
+{% endblock %}
+{% block content %}
+<div class="metrics">
+  {% for symbol, label, value, note in [
+    ('target','Test accuracy','%.2f%%'|format(stats.accuracy*100),'{:,} correct predictions'.format(stats.correct)),
+    ('data','Training images','{:,}'.format(stats.train_size),'Original handwritten letters'),
+    ('chart','Validation images','{:,}'.format(stats.validation_size),'Checkpoint and calibration'),
+    ('grid','Test images','{:,}'.format(stats.test_size),'Held out until evaluation')
+  ] %}
+  <section class="card metric"><h2><span class="tile">{{ icon(symbol) }}</span>{{ label }}</h2>
+    <strong>{{ value }}</strong><p>{{ note }}</p></section>
+  {% endfor %}
+</div>
+<div class="study">
+  <section class="card matrix-card">
+    <div class="row">
+      <h2><span class="tile">{{ icon('grid') }}</span>Confusion Matrix</h2>
+      <a class="link" id="csv" download="letterlab-confusion.csv">Export CSV</a>
+    </div>
+    <p class="explain">Rows show actual letters and columns show predictions. Select a cell for exact counts.</p>
+    <div class="matrix-scroll"><div id="matrix" role="grid" aria-label="Confusion matrix, use arrow keys to explore"></div></div>
+    <div class="row legend"><span>Share of each row</span><div><span>0%</span><i></i><span>100%</span></div></div>
+    <div class="detail" aria-live="polite" id="detail"></div>
+  </section>
+  <div class="side">
+    <section class="card">
+      <h2><span class="tile">{{ icon('brain') }}</span>Model Details</h2>
+      <dl>
+        {% for label, value in [
+          ('Classifier', 'MLP neural network'), ('Training library', 'scikit-learn ' ~ stats.sklearn),
+          ('Input', '28 × 28 grayscale'), ('Features', '392 gradient + 196 pixel'),
+          ('Architecture', stats.architecture|join(' → ')), ('Parameters','{:,}'.format(stats.parameters)),
+          ('Activation', 'ReLU · Softmax'), ('Optimizer', 'Adam'), ('Mean recall', '%.2f%%'|format(stats.macro_recall*100))
+        ] %}
+        <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+        {% endfor %}
+      </dl>
+    </section>
+    <section class="card">
+      <h2><span class="tile">{{ icon('chart') }}</span>Training Progress</h2>
+      <p class="explain">Validation accuracy over {{ stats.history|length }} epochs</p>
+      <svg id="curve" viewBox="0 0 340 136" role="img" aria-label="Validation accuracy per epoch"></svg>
+      <p class="explain">Selected epoch <b>{{ stats.best_epoch }}</b> · <b>{{ '%.2f%%'|format(stats.history[stats.best_epoch-1].accuracy*100) }}</b> validation accuracy</p>
+    </section>
+  </div>
+</div>
+<div class="study bottom">
+  <section class="card">
+    <h2><span class="tile">{{ icon('data') }}</span>About the Data</h2>
+    <p class="explain">The training pool contains {{ '{:,}'.format(stats.train_size + stats.validation_size) }} EMNIST ByClass uppercase images, with up to 2,600 per letter. A stratified 8% split is reserved for validation. Each training image has one additional version with changes to angle, scale and stroke width.</p>
+    <p class="explain">The network learns from {{ '{:,}'.format(stats.train_size + stats.augmented_size) }} examples per epoch. Confidence is calibrated on validation images. The test set includes all uppercase examples in their original class proportions.</p>
+    <p class="explain">These results describe scanned handwriting. Mouse drawings, symbols and partial letters can behave differently.</p>
+  </section>
+  <section class="card">
+    <h2><span class="tile">{{ icon('bars') }}</span>Most Common Errors</h2>
+    <p class="explain">Actual → predicted, by number of mistakes</p>
+    <div id="mistakes"></div>
+  </section>
+</div>
+{% endblock %}

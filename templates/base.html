@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% if page == 'insights' %}Model Insights · {% endif %}LetterLab – Handwritten Alphabet Recognition System</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/common.js"></script>
+  <script defer src="/static/{{ page }}.js"></script>
+</head>
+<body>
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+{% include 'icons.html' %}
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="LetterLab home"><img src="/static/logo.svg" width="39" height="39" alt=""><span>Letter<span>Lab</span></span></a>
+    <nav aria-label="Main">
+      <a href="/" {% if page == "playground" %}aria-current="page"{% endif %}>{{ icon('grid') }} Playground</a>
+      <a href="/insights" {% if page == "insights" %}aria-current="page"{% endif %}>{{ icon('chart') }} Model Insights</a>
+    </nav>
+    <div class="utilities">
+      <span class="status" id="status" role="status"><i></i><span>Model ready</span></span>
+      <button class="theme icon-button" id="theme" aria-label="Change color theme">{{ icon('moon') }}{{ icon('sun') }}</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>{% block intro %}{% endblock %}</div>
+    <button class="how" data-modal="how">{{ icon('help') }} How it works</button>
+  </div>
+  {% block content %}{% endblock %}
+</main>
+<dialog id="how" aria-labelledby="how-title">
+  <div class="dialog-head"><h2 id="how-title"><span class="tile">{{ icon('help') }}</span>How it works</h2>
+    <button class="icon-button" data-close aria-label="Close">{{ icon('close') }}</button>
+  </div>
+  <ol class="steps">
+    <li><h3>Write one uppercase letter</h3><p>Use your mouse, finger or stylus. Start drawing to replace a sample. Try to keep all strokes inside the pad.</p></li>
+    <li><h3>See what the model sees</h3><p>LetterLab crops away empty space, centers your ink and adjusts thin strokes. The pixel preview shows the actual 28 × 28 grayscale input.</p></li>
+    <li><h3>Recognize the shape</h3><p>A neural network trained on EMNIST handwriting uses edge directions and pixel intensity to score all 26 letters.</p></li>
+    <li><h3>Read the confidence</h3><p>The highest score wins. Confidence is an estimate. Digits, symbols and incomplete strokes still get a letter, so even a high score can be wrong.</p></li>
+  </ol>
+  <div class="privacy">{{ icon('lock') }} Your drawings stay on this device.</div>
+</dialog>
+</body>
+</html>

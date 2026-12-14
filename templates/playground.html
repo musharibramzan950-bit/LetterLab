@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block intro %}
+<h1>Handwriting Playground</h1>
+<p>Draw an uppercase letter (A–Z) and get a real-time prediction.</p>
+{% endblock %}
+{% block content %}
+<div class="playground">
+  <section class="card pad">
+    <div class="row">
+      <h2><span class="tile">{{ icon('pen') }}</span>Drawing Pad</h2>
+      <div class="actions">
+        <button class="tool" id="undo" title="Undo (Ctrl+Z)" disabled>{{ icon('undo') }} Undo</button>
+        <button class="tool" id="clear" disabled>{{ icon('trash') }} Clear</button>
+      </div>
+    </div>
+    <div class="board" id="board">
+      <canvas id="pad" aria-label="Drawing pad for a single uppercase letter. You can also select a sample below."></canvas>
+      <div class="hint" id="hint" hidden>{{ icon('pen') }} Draw a letter here</div>
+    </div>
+    <div class="row toolbox">
+      <label class="size" for="size">{{ icon('weight') }}<span>Stroke</span>
+        <input id="size" type="range" min="6" max="30" value="16" step="1">
+        <output id="px" for="size">16 px</output>
+      </label>
+      <div class="palette" role="group" aria-label="Pen color">
+        {% for name in ['Ink', 'Purple', 'Blue', 'Teal'] %}
+        <button class="swatch" data-color="{{ name|lower }}" aria-label="{{ name }} pen" title="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <div class="results">
+    <section class="hero" aria-labelledby="prediction-label">
+      <canvas id="waves" aria-hidden="true"></canvas>
+      <div class="hero-left">
+        <h2 id="prediction-label">{{ icon('spark') }} Prediction</h2>
+        <div class="verdict" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="letter">–</strong>
+          <div class="confidence"><strong id="confidence">–</strong><span>Confidence</span></div>
+        </div>
+      </div>
+      <div class="preview" title="Actual 28 × 28 grayscale input">
+        <canvas id="pixels" width="28" height="28" aria-label="28 by 28 pixel input"></canvas>
+        <span>Model input</span>
+      </div>
+    </section>
+    <section class="card distribution">
+      <div class="row">
+        <h2><span class="tile">{{ icon('bars') }}</span>Class Probabilities</h2>
+        <button class="link" data-modal="probabilities">View all 26 {{ icon('chevron') }}</button>
+      </div>
+      <div id="top-five" class="bars"></div>
+      <p id="error" role="alert" hidden></p>
+    </section>
+  </div>
+</div>
+<section class="card samples">
+  <div class="row">
+    <h2><span class="tile">{{ icon('mouse') }}</span>Try a Sample</h2>
+    <span class="sample-tip">Click any letter to load it on the pad</span>
+  </div>
+  <div class="sample-grid" id="samples" role="group" aria-label="Handwritten samples"></div>
+</section>
+<dialog id="probabilities" aria-labelledby="all-title">
+  <div class="dialog-head">
+    <h2 id="all-title"><span class="tile">{{ icon('bars') }}</span>All class probabilities</h2>
+    <button class="icon-button" data-close aria-label="Close">{{ icon('close') }}</button>
+  </div>
+  <div class="sort" role="group" aria-label="Sort probabilities">
+    <button aria-pressed="true" id="rank">Highest first</button><button aria-pressed="false" id="alpha">A–Z</button>
+  </div>
+  <div class="bars" id="all-bars"></div>
+</dialog>
+{% endblock %}
